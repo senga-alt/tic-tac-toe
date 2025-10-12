@@ -48,3 +48,57 @@ describe("Tic Tac Toe Tests", () => {
     expect(result).toBeOk(Cl.uint(0));
     expect(events.length).toBe(2); // print_event and stx_transfer_event
   });
+
+  it("allows game joining", () => {
+    createGame(100, 0, 1, alice);
+    const { result, events } = joinGame(1, 2, bob);
+
+    expect(result).toBeOk(Cl.uint(0));
+    expect(events.length).toBe(2); // print_event and stx_transfer_event
+  });
+
+  it("allows game playing", () => {
+    createGame(100, 0, 1, alice);
+    joinGame(1, 2, bob);
+    const { result, events } = play(2, 1, alice);
+
+    expect(result).toBeOk(Cl.uint(0));
+    expect(events.length).toBe(1); // print_event
+  });
+
+  it("does not allow creating a game with a bet amount of 0", () => {
+    const { result } = createGame(0, 0, 1, alice);
+    expect(result).toBeErr(Cl.uint(100));
+  });
+
+  it("does not allow joining a game that has already been joined", () => {
+    createGame(100, 0, 1, alice);
+    joinGame(1, 2, bob);
+
+    const { result } = joinGame(1, 2, alice);
+    expect(result).toBeErr(Cl.uint(103));
+  });
+
+  it("does not allow an out of bounds move", () => {
+    createGame(100, 0, 1, alice);
+    joinGame(1, 2, bob);
+
+    const { result } = play(10, 1, alice);
+    expect(result).toBeErr(Cl.uint(101));
+  });
+
+  it("does not allow a non X or O move", () => {
+    createGame(100, 0, 1, alice);
+    joinGame(1, 2, bob);
+
+    const { result } = play(2, 3, alice);
+    expect(result).toBeErr(Cl.uint(101));
+  });
+
+  it("does not allow moving on an occupied spot", () => {
+    createGame(100, 0, 1, alice);
+    joinGame(1, 2, bob);
+
+    const { result } = play(1, 1, alice);
+    expect(result).toBeErr(Cl.uint(101));
+  });
