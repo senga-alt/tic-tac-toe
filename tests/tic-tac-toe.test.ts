@@ -102,3 +102,71 @@ describe("Tic Tac Toe Tests", () => {
     const { result } = play(1, 1, alice);
     expect(result).toBeErr(Cl.uint(101));
   });
+
+  it("allows player one to win", () => {
+    createGame(100, 0, 1, alice);
+    joinGame(3, 2, bob);
+    play(1, 1, alice);
+    play(4, 2, bob);
+    const { result, events } = play(2, 1, alice);
+
+    expect(result).toBeOk(Cl.uint(0));
+    expect(events.length).toBe(2); // print_event and stx_transfer_event
+
+    const gameData = simnet.getMapEntry("tic-tac-toe", "games", Cl.uint(0));
+    expect(gameData).toBeSome(
+      Cl.tuple({
+        "player-one": Cl.principal(alice),
+        "player-two": Cl.some(Cl.principal(bob)),
+        "is-player-one-turn": Cl.bool(false),
+        "bet-amount": Cl.uint(100),
+        board: Cl.list([
+          Cl.uint(1),
+          Cl.uint(1),
+          Cl.uint(1),
+          Cl.uint(2),
+          Cl.uint(2),
+          Cl.uint(0),
+          Cl.uint(0),
+          Cl.uint(0),
+          Cl.uint(0),
+        ]),
+        winner: Cl.some(Cl.principal(alice)),
+      })
+    );
+  });
+
+  it("allows player two to win", () => {
+    createGame(100, 0, 1, alice);
+    joinGame(3, 2, bob);
+    play(1, 1, alice);
+    play(4, 2, bob);
+    play(8, 1, alice);
+    const { result, events } = play(5, 2, bob);
+
+    expect(result).toBeOk(Cl.uint(0));
+    expect(events.length).toBe(2); // print_event and stx_transfer_event
+
+    const gameData = simnet.getMapEntry("tic-tac-toe", "games", Cl.uint(0));
+    expect(gameData).toBeSome(
+      Cl.tuple({
+        "player-one": Cl.principal(alice),
+        "player-two": Cl.some(Cl.principal(bob)),
+        "is-player-one-turn": Cl.bool(true),
+        "bet-amount": Cl.uint(100),
+        board: Cl.list([
+          Cl.uint(1),
+          Cl.uint(1),
+          Cl.uint(0),
+          Cl.uint(2),
+          Cl.uint(2),
+          Cl.uint(2),
+          Cl.uint(0),
+          Cl.uint(0),
+          Cl.uint(1),
+        ]),
+        winner: Cl.some(Cl.principal(bob)),
+      })
+    );
+  });
+});
