@@ -22,17 +22,19 @@ export function GameBoard({
           <div
             key={index}
             className={
-              "border border-gray-600 rounded-md flex items-center justify-center font-bold group cursor-pointer " +
+              "border-2 border-gray-500 bg-gray-800/30 rounded-lg flex items-center justify-center font-bold group cursor-pointer hover:border-gray-400 hover:bg-gray-700/30 transition-all duration-200 " +
               cellClassName
             }
             onClick={() => onCellClick?.(index)}
           >
             {cell === Move.EMPTY ? (
-              <span className="hidden group-hover:block text-gray-500">
+              <span className="hidden group-hover:block text-gray-400 opacity-50">
                 {nextMove === Move.X ? "X" : nextMove === Move.O ? "O" : ""}
               </span>
             ) : (
-              <span>{cell === Move.X ? "X" : cell === Move.O ? "O" : ""}</span>
+              <span className={cell === Move.X ? "text-blue-400" : "text-red-400"}>
+                {cell === Move.X ? "X" : cell === Move.O ? "O" : ""}
+              </span>
             )}
           </div>
         ))}

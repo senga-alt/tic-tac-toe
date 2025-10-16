@@ -22,6 +22,23 @@
     }
 )
 
+;; Player statistics tracking
+(define-map player-stats
+    principal ;; Key (Player Address)
+    { ;; Value (Player Stats Tuple)
+        games-played: uint,
+        games-won: uint,
+        total-stx-wagered: uint,
+        total-stx-earned: uint
+    }
+)
+
+;; Player game history - tracks list of game IDs for each player
+(define-map player-game-history
+    principal ;; Key (Player Address)
+    (list 100 uint) ;; Value (List of Game IDs, max 100 games per player)
+)
+
 (define-public (create-game (bet-amount uint) (move-index uint) (move uint))
     (let (
         ;; Get the Game ID to use for creation of this new game
@@ -52,6 +69,10 @@
     (try! (stx-transfer? bet-amount contract-caller THIS_CONTRACT))
     ;; Update the games map with the new game data
     (map-set games game-id game-data)
+    ;; Update player statistics
+    (update-player-game-stats contract-caller bet-amount)
+    ;; Add game to player's history
+    (add-game-to-history contract-caller game-id)
     ;; Increment the Game ID counter
     (var-set latest-game-id (+ game-id u1))
 
@@ -90,6 +111,10 @@
     (try! (stx-transfer? (get bet-amount original-game-data) contract-caller THIS_CONTRACT))
     ;; Update the games map with the new game data
     (map-set games game-id game-data)
+    ;; Update player statistics
+    (update-player-game-stats contract-caller (get bet-amount original-game-data))
+    ;; Add game to player's history
+    (add-game-to-history contract-caller game-id)
 
     ;; Log the joining of the game
     (print { action: "join-game", data: game-data})
@@ -132,7 +157,13 @@
     (asserts! (validate-move original-board move-index move) (err ERR_INVALID_MOVE))
 
     ;; if the game has been won, transfer the (bet amount * 2 = both players bets) STX to the winner
-    (if is-now-winner (try! (as-contract (stx-transfer? (* u2 (get bet-amount game-data)) tx-sender player-turn))) false)
+    (if is-now-winner 
+        (begin
+            (try! (as-contract (stx-transfer? (* u2 (get bet-amount game-data)) tx-sender player-turn)))
+            (update-player-win-stats player-turn (* u2 (get bet-amount game-data)))
+        )
+        false
+    )
 
     ;; Update the games map with the new game data
     (map-set games game-id game-data)
@@ -151,6 +182,16 @@
     (var-get latest-game-id)
 )
 
+;; Get player statistics
+(define-read-only (get-player-stats (player principal))
+    (get-or-init-player-stats player)
+)
+
+;; Get player's game history
+(define-read-only (get-player-game-history (player principal))
+    (default-to (list) (map-get? player-game-history player))
+)
+
 (define-private (validate-move (board (list 9 uint)) (move-index uint) (move uint))
     (let (
         ;; Validate that the move is being played within range of the board
@@ -166,6 +207,51 @@
     ;; All three conditions must be true for the move to be valid
     (and (is-eq index-in-range true) (is-eq x-or-o true) empty-spot)
 ))
+
+;; Helper function to get or initialize player stats
+(define-private (get-or-init-player-stats (player principal))
+    (default-to 
+        {games-played: u0, games-won: u0, total-stx-wagered: u0, total-stx-earned: u0}
+        (map-get? player-stats player)
+    )
+)
+
+;; Helper function to update player stats after joining/creating a game
+(define-private (update-player-game-stats (player principal) (bet-amount uint))
+    (let (
+        (current-stats (get-or-init-player-stats player))
+        (updated-stats (merge current-stats {
+            games-played: (+ (get games-played current-stats) u1),
+            total-stx-wagered: (+ (get total-stx-wagered current-stats) bet-amount)
+        }))
+    )
+    (map-set player-stats player updated-stats)
+    )
+)
+
+;; Helper function to update player stats when they win a game
+(define-private (update-player-win-stats (winner principal) (prize-amount uint))
+    (let (
+        (current-stats (get-or-init-player-stats winner))
+        (updated-stats (merge current-stats {
+            games-won: (+ (get games-won current-stats) u1),
+            total-stx-earned: (+ (get total-stx-earned current-stats) prize-amount)
+        }))
+    )
+    (map-set player-stats winner updated-stats)
+    )
+)
+
+;; Helper function to add game to player's game history
+(define-private (add-game-to-history (player principal) (game-id uint))
+    (let (
+        (current-history (default-to (list) (map-get? player-game-history player)))
+        (updated-history (unwrap! (as-max-len? (append current-history game-id) u100) false))
+    )
+    (map-set player-game-history player updated-history)
+    true
+    )
+)
 
 ;; Given a board, return true if any possible three-in-a-row line has been completed
 (define-private (has-won (board (list 9 uint))) 
