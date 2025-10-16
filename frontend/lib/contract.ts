@@ -5,6 +5,7 @@ import {
   fetchCallReadOnlyFunction,
   ListCV,
   OptionalCV,
+  principalCV,
   PrincipalCV,
   TupleCV,
   uintCV,
@@ -12,7 +13,7 @@ import {
 } from "@stacks/transactions";
 
 const CONTRACT_ADDRESS = "ST3XC6XFFZQZ6BRYBZRJWRF2Z790TX9GB67KBQW0R";
-const CONTRACT_NAME = "tic-tac-toe";
+const CONTRACT_NAME = "tic-tac-toe-v2";
 
 type GameCV = {
   "player-one": PrincipalCV;
@@ -31,6 +32,20 @@ export type Game = {
   "bet-amount": number;
   board: number[];
   winner: string | null;
+};
+
+type PlayerStatsCV = {
+  "games-played": UIntCV;
+  "games-won": UIntCV;
+  "total-stx-wagered": UIntCV;
+  "total-stx-earned": UIntCV;
+};
+
+export type PlayerStats = {
+  "games-played": number;
+  "games-won": number;
+  "total-stx-wagered": number;
+  "total-stx-earned": number;
 };
 
 export enum Move {
@@ -145,4 +160,37 @@ export async function play(gameId: number, moveIndex: number, move: Move) {
   };
 
   return txOptions;
+}
+
+export async function getPlayerStats(playerAddress: string): Promise<PlayerStats> {
+  const playerStatsCV = (await fetchCallReadOnlyFunction({
+    contractAddress: CONTRACT_ADDRESS,
+    contractName: CONTRACT_NAME,
+    functionName: "get-player-stats",
+    functionArgs: [principalCV(playerAddress)],
+    senderAddress: CONTRACT_ADDRESS,
+    network: STACKS_TESTNET,
+  })) as TupleCV<PlayerStatsCV>;
+
+  const stats: PlayerStats = {
+    "games-played": parseInt(playerStatsCV.value["games-played"].value.toString()),
+    "games-won": parseInt(playerStatsCV.value["games-won"].value.toString()),
+    "total-stx-wagered": parseInt(playerStatsCV.value["total-stx-wagered"].value.toString()),
+    "total-stx-earned": parseInt(playerStatsCV.value["total-stx-earned"].value.toString()),
+  };
+
+  return stats;
+}
+
+export async function getPlayerGameHistory(playerAddress: string): Promise<number[]> {
+  const gameHistoryCV = (await fetchCallReadOnlyFunction({
+    contractAddress: CONTRACT_ADDRESS,
+    contractName: CONTRACT_NAME,
+    functionName: "get-player-game-history",
+    functionArgs: [principalCV(playerAddress)],
+    senderAddress: CONTRACT_ADDRESS,
+    network: STACKS_TESTNET,
+  })) as ListCV<UIntCV>;
+
+  return gameHistoryCV.value.map((gameId) => parseInt(gameId.value.toString()));
 }
