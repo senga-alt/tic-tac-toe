@@ -38,55 +38,57 @@ export function PlayGame({ game }: PlayGameProps) {
   }
 
   return (
-    <div className="flex flex-col gap-4 w-[400px]">
-      <GameBoard
-        board={board}
-        onCellClick={onCellClick}
-        nextMove={nextMove}
-        cellClassName="size-32 text-6xl"
-      />
+    <div className="flex flex-col gap-6 w-[420px] bg-gray-800/50 backdrop-blur border border-gray-700 rounded-2xl p-8 shadow-2xl">
+      <div className="flex justify-center">
+        <GameBoard
+          board={board}
+          onCellClick={onCellClick}
+          nextMove={nextMove}
+          cellClassName="size-32 text-6xl"
+        />
+      </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="space-y-4 bg-gray-700/30 rounded-xl p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-gray-500">Bet Amount: </span>
-          <span>{formatStx(game["bet-amount"])} STX</span>
+          <span className="text-gray-300 font-medium">Bet Amount:</span>
+          <span className="text-green-400 font-semibold">{formatStx(game["bet-amount"])} STX</span>
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <span className="text-gray-500">Player One: </span>
+          <span className="text-gray-300 font-medium">Player One (X):</span>
           <Link
             href={explorerAddress(game["player-one"])}
             target="_blank"
-            className="hover:underline"
+            className="text-blue-400 hover:text-blue-300 hover:underline transition-colors"
           >
             {abbreviateAddress(game["player-one"])}
           </Link>
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <span className="text-gray-500">Player Two: </span>
+          <span className="text-gray-300 font-medium">Player Two (O):</span>
           {game["player-two"] ? (
             <Link
               href={explorerAddress(game["player-two"])}
               target="_blank"
-              className="hover:underline"
+              className="text-red-400 hover:text-red-300 hover:underline transition-colors"
             >
               {abbreviateAddress(game["player-two"])}
             </Link>
           ) : (
-            <span>Nobody</span>
+            <span className="text-gray-500">Waiting...</span>
           )}
         </div>
 
         {game["winner"] && (
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-gray-500">Winner: </span>
+          <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-600">
+            <span className="text-gray-300 font-medium">Winner:</span>
             <Link
               href={explorerAddress(game["winner"])}
               target="_blank"
-              className="hover:underline"
+              className="text-yellow-400 hover:text-yellow-300 hover:underline font-semibold transition-colors"
             >
-              {abbreviateAddress(game["winner"])}
+              {abbreviateAddress(game["winner"])} 🏆
             </Link>
           </div>
         )}
@@ -95,23 +97,31 @@ export function PlayGame({ game }: PlayGameProps) {
       {isJoinable && (
         <button
           onClick={() => handleJoinGame(game.id, playedMoveIndex, nextMove)}
-          className="bg-blue-500 text-white px-4 py-2 rounded"
+          className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-6 py-4 rounded-xl font-semibold transition-all duration-200 transform hover:scale-105 shadow-lg"
         >
-          Join Game
+          Join Game & Make Move
         </button>
       )}
 
       {isMyTurn && (
         <button
           onClick={() => handlePlayGame(game.id, playedMoveIndex, nextMove)}
-          className="bg-blue-500 text-white px-4 py-2 rounded"
+          className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-6 py-4 rounded-xl font-semibold transition-all duration-200 transform hover:scale-105 shadow-lg"
         >
-          Play
+          Make Your Move
         </button>
       )}
 
       {isJoinedAlready && !isMyTurn && !isGameOver && (
-        <div className="text-gray-500">Waiting for opponent to play...</div>
+        <div className="text-center py-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl">
+          <div className="text-yellow-400 font-medium">⏳ Waiting for opponent to play...</div>
+        </div>
+      )}
+
+      {isGameOver && (
+        <div className="text-center py-4 bg-purple-500/10 border border-purple-500/20 rounded-xl">
+          <div className="text-purple-400 font-medium">🎉 Game Complete!</div>
+        </div>
       )}
     </div>
   );
