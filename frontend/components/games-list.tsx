@@ -47,15 +47,15 @@ export function GamesList({ games }: { games: Game[] }) {
     <div className="w-full max-w-4xl space-y-12">
       {userData ? (
         <div>
-          <h2 className="text-2xl font-bold mb-4">Active Games</h2>
+          <h2 className="text-2xl font-bold mb-6 text-white">Active Games</h2>
           {userGames.length === 0 ? (
-            <div className="text-center py-12 border rounded-lg">
-              <p className="text-gray-500 mb-4">
+            <div className="text-center py-12 border border-gray-700 bg-gray-800/50 backdrop-blur rounded-xl">
+              <p className="text-gray-300 mb-4">
                 You haven&apos;t joined any games yet
               </p>
               <Link
                 href="/create"
-                className="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                className="rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-6 py-3 text-sm font-medium text-white transition-all duration-200 transform hover:scale-105 shadow-lg"
               >
                 Create New Game
               </Link>
@@ -66,17 +66,17 @@ export function GamesList({ games }: { games: Game[] }) {
                 <Link
                   key={`your-game-${index}`}
                   href={`/game/${game.id}`}
-                  className="shrink-0 flex flex-col gap-2 border p-4 rounded-md border-gray-700 bg-gray-900 w-fit"
+                  className="shrink-0 flex flex-col gap-3 border border-gray-600 p-4 rounded-xl bg-gray-800/50 backdrop-blur w-fit hover:bg-gray-700/50 transition-all duration-200"
                 >
                   <GameBoard
                     key={index}
                     board={game.board}
                     cellClassName="size-8 text-xl"
                   />
-                  <div className="text-md px-1 py-0.5 bg-gray-800 rounded text-center w-full">
+                  <div className="text-md px-2 py-1 bg-green-600/20 text-green-400 rounded text-center w-full font-medium">
                     {formatStx(game["bet-amount"])} STX
                   </div>
-                  <div className="text-md px-1 py-0.5 bg-gray-800 rounded text-center w-full">
+                  <div className="text-md px-2 py-1 bg-blue-600/20 text-blue-400 rounded text-center w-full font-medium">
                     Next Turn: {game["is-player-one-turn"] ? "X" : "O"}
                   </div>
                 </Link>
@@ -87,15 +87,15 @@ export function GamesList({ games }: { games: Game[] }) {
       ) : null}
 
       <div>
-        <h2 className="text-2xl font-bold mb-4">Joinable Games</h2>
+        <h2 className="text-2xl font-bold mb-6 text-white">Joinable Games</h2>
         {joinableGames.length === 0 ? (
-          <div className="text-center py-12 border rounded-lg">
-            <p className="text-gray-500 mb-4">
+          <div className="text-center py-12 border border-gray-700 bg-gray-800/50 backdrop-blur rounded-xl">
+            <p className="text-gray-300 mb-4">
               No joinable games found. Do you want to create a new one?
             </p>
             <Link
               href="/create"
-              className="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              className="rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-6 py-3 text-sm font-medium text-white transition-all duration-200 transform hover:scale-105 shadow-lg"
             >
               Create New Game
             </Link>
@@ -106,17 +106,17 @@ export function GamesList({ games }: { games: Game[] }) {
               <Link
                 key={`joinable-game-${index}`}
                 href={`/game/${game.id}`}
-                className="shrink-0 flex flex-col gap-2 border p-4 rounded-md border-gray-700 bg-gray-900 w-fit"
+                className="shrink-0 flex flex-col gap-3 border border-gray-600 p-4 rounded-xl bg-gray-800/50 backdrop-blur w-fit hover:bg-gray-700/50 transition-all duration-200"
               >
                 <GameBoard
                   key={index}
                   board={game.board}
                   cellClassName="size-8 text-xl"
                 />
-                <div className="text-md px-1 py-0.5 bg-gray-800 rounded text-center w-full">
+                <div className="text-md px-2 py-1 bg-green-600/20 text-green-400 rounded text-center w-full font-medium">
                   {formatStx(game["bet-amount"])} STX
                 </div>
-                <div className="text-md px-1 py-0.5 bg-gray-800 rounded text-center w-full">
+                <div className="text-md px-2 py-1 bg-blue-600/20 text-blue-400 rounded text-center w-full font-medium">
                   Next Turn: {game["is-player-one-turn"] ? "X" : "O"}
                 </div>
               </Link>
@@ -126,15 +126,15 @@ export function GamesList({ games }: { games: Game[] }) {
       </div>
 
       <div>
-        <h2 className="text-2xl font-bold mb-4">Ended Games</h2>
+        <h2 className="text-2xl font-bold mb-6 text-white">Ended Games</h2>
         {endedGames.length === 0 ? (
-          <div className="text-center py-12 border rounded-lg">
-            <p className="text-gray-500 mb-4">
+          <div className="text-center py-12 border border-gray-700 bg-gray-800/50 backdrop-blur rounded-xl">
+            <p className="text-gray-300 mb-4">
               No ended games yet. Do you want to create a new one?
             </p>
             <Link
               href="/create"
-              className="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              className="rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-6 py-3 text-sm font-medium text-white transition-all duration-200 transform hover:scale-105 shadow-lg"
             >
               Create New Game
             </Link>
@@ -145,17 +145,17 @@ export function GamesList({ games }: { games: Game[] }) {
               <Link
                 key={`ended-game-${index}`}
                 href={`/game/${game.id}`}
-                className="shrink-0 flex flex-col gap-2 border p-4 rounded-md border-gray-700 bg-gray-900 w-fit"
+                className="shrink-0 flex flex-col gap-3 border border-gray-600 p-4 rounded-xl bg-gray-800/50 backdrop-blur w-fit hover:bg-gray-700/50 transition-all duration-200"
               >
                 <GameBoard
                   key={index}
                   board={game.board}
                   cellClassName="size-8 text-xl"
                 />
-                <div className="text-md px-1 py-0.5 bg-gray-800 rounded text-center w-full">
+                <div className="text-md px-2 py-1 bg-green-600/20 text-green-400 rounded text-center w-full font-medium">
                   {formatStx(game["bet-amount"])} STX
                 </div>
-                <div className="text-md px-1 py-0.5 bg-gray-800 rounded text-center w-full">
+                <div className="text-md px-2 py-1 bg-purple-600/20 text-purple-400 rounded text-center w-full font-medium">
                   Winner: {game["is-player-one-turn"] ? "O" : "X"}
                 </div>
               </Link>
